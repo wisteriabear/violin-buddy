@@ -122,6 +122,17 @@ const resources = [
     noteGroups: [["B3", "D4"], ["C4", "E4"], ["D4", "F#4"], ["C4", "E4"], ["B3", "D4"]],
     cue: "On the G and D strings, play B with the second finger and open D, then C with the third finger and E with the first, then D with the fourth finger and F-sharp with the second. Set both fingers before bowing and listen for each third to settle in tune.",
   },
+  {
+    id: "open-a-e-string-crossings",
+    type: "bowing",
+    name: "Open-string A–E crossings",
+    string: "Open A and E strings",
+    key: "",
+    range: "Repeated pattern",
+    level: "Beginner",
+    notes: ["A4", "E5", "A4", "E5", "A4", "E5", "A4", "E5"],
+    cue: "Play a long series of fast open-string crossings, A-E-A-E, at a steady tempo. Suzuki taught this because it isolates the movement into its simplest form. Move between strings with small, economical circles of the bow arm and flexible fingers.",
+  },
 ];
 
 const resourceList = document.querySelector("#resource-list");
@@ -256,7 +267,7 @@ function renderDetail(resource) {
     return;
   }
 
-  const typeLabels = { scale: "Scale", arpeggio: "Arpeggio", shift: "Shifting", "double-stop": "Double stop" };
+  const typeLabels = { scale: "Scale", arpeggio: "Arpeggio", shift: "Shifting", "double-stop": "Double stop", bowing: "Bowing" };
   const typeLabel = typeLabels[resource.type];
   const subtitle = resource.subtitle || (resource.key
     ? `${resource.key} · ${resource.range}`
@@ -277,12 +288,12 @@ function renderDetail(resource) {
     </div>
     <h3>${resource.name}</h3>
     <p class="detail-subtitle">${subtitle}</p>
-    <p class="detail-section-label">${resource.type === "shift" ? "Notes, in order" : resource.type === "double-stop" ? "Notes played together" : "Notes, ascending"}</p>
+    <p class="detail-section-label">${resource.type === "shift" ? "Notes, in order" : resource.type === "double-stop" ? "Notes played together" : resource.type === "bowing" ? "Crossing pattern, repeat" : "Notes, ascending"}</p>
     <div class="notation-card">
       ${renderNotation(resource)}
     </div>
-    <p class="detail-section-label note-names-label">${resource.type === "shift" ? "Shift path" : resource.type === "double-stop" ? "Double-stop pairs" : "Note names"}</p>
-    <div class="note-sequence" aria-label="${resource.type === "shift" ? "Position shift path" : resource.type === "double-stop" ? "Double-stop note pairs" : "Notes ascending"}">
+    <p class="detail-section-label note-names-label">${resource.type === "shift" ? "Shift path" : resource.type === "double-stop" ? "Double-stop pairs" : resource.type === "bowing" ? "Open-string notes" : "Note names"}</p>
+    <div class="note-sequence" aria-label="${resource.type === "shift" ? "Position shift path" : resource.type === "double-stop" ? "Double-stop note pairs" : resource.type === "bowing" ? "Open-string crossing pattern" : "Notes ascending"}">
       ${resource.type === "shift"
         ? shiftPath.map((step, index) => `${index ? '<span class="shift-arrow" aria-hidden="true">→</span>' : ""}<span class="note">${step}</span>`).join("")
         : resource.type === "double-stop"
@@ -304,8 +315,8 @@ function renderResources() {
   resourceList.innerHTML = visibleResources
     .map((resource) => {
       const selected = resource.id === selectedId;
-      const symbols = { scale: "↗", arpeggio: "⌁", shift: "⇄", "double-stop": "♫" };
-      const typeLabels = { scale: "Scale", arpeggio: "Arpeggio", shift: "Shifting", "double-stop": "Double stop" };
+      const symbols = { scale: "↗", arpeggio: "⌁", shift: "⇄", "double-stop": "♫", bowing: "↔" };
+      const typeLabels = { scale: "Scale", arpeggio: "Arpeggio", shift: "Shifting", "double-stop": "Double stop", bowing: "Bowing" };
       const symbol = symbols[resource.type];
       const typeLabel = typeLabels[resource.type];
 
@@ -316,7 +327,7 @@ function renderResources() {
           data-resource-id="${resource.id}"
           aria-pressed="${selected}"
         >
-          <span class="resource-icon${resource.type === "arpeggio" ? " arpeggio" : ""}${resource.type === "shift" ? " shift" : ""}${resource.type === "double-stop" ? " double-stop" : ""}" aria-hidden="true">${symbol}</span>
+          <span class="resource-icon${resource.type === "arpeggio" ? " arpeggio" : ""}${resource.type === "shift" ? " shift" : ""}${resource.type === "double-stop" ? " double-stop" : ""}${resource.type === "bowing" ? " bowing" : ""}" aria-hidden="true">${symbol}</span>
           <span class="resource-copy">
             <span class="resource-title">${resource.name}</span>
             <span class="resource-meta"><span>${typeLabel}</span><span aria-hidden="true">·</span><span>${resource.range}</span><span aria-hidden="true">·</span><span>${resource.level}</span></span>

@@ -377,6 +377,11 @@ h2 {
   color: #587989;
 }
 
+.resource-icon.bowing {
+  background: #f4eddf;
+  color: #947342;
+}
+
 .shift-arrow {
   align-self: center;
   color: #85818a;
