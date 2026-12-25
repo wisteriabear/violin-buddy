@@ -119,8 +119,8 @@ const resources = [
     key: "",
     range: "First position",
     level: "Beginner",
-    noteGroups: [["G3", "B3"], ["A3", "C4"], ["B3", "D4"], ["A3", "C4"], ["G3", "B3"]],
-    cue: "Set both fingers before bowing. Keep the hand relaxed and adjust the finger spacing until each major or minor third sounds settled and in tune.",
+    noteGroups: [["B3", "D4"], ["C4", "E4"], ["D4", "F#4"], ["C4", "E4"], ["B3", "D4"]],
+    cue: "On the G and D strings, play B with the second finger and open D, then C with the third finger and E with the first, then D with the fourth finger and F-sharp with the second. Set both fingers before bowing and listen for each third to settle in tune.",
   },
 ];
 
@@ -209,10 +209,15 @@ function renderNotation(resource) {
       const noteheads = group
         .map(({ y }) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="5.5" transform="rotate(-18 ${x} ${y})" />`)
         .join("");
+      const localAccidentals = group
+        .filter(({ letter, accidental }) => accidental && !keySignature(resource.key).includes(`${letter}${accidental}`))
+        .map(({ accidental, y }) => `<text class="svg-sharp" x="${x - 16}" y="${y + 4}" aria-hidden="true">${accidental === "#" ? "♯" : "♭"}</text>`)
+        .join("");
 
       return `
         <g class="svg-note">
           ${ledgerMarkup}
+          ${localAccidentals}
           ${noteheads}
           <line class="svg-stem" x1="${stemX}" y1="${stemStartY}" x2="${stemX}" y2="${stemEndY}" />
         </g>
