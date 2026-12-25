@@ -11,5 +11,6 @@ Open `index.html` in a browser. There is no build step or dependency installatio
 - One-octave G, D, and A major scales
 - One-octave G, D, and A major arpeggios
 - Beginner level, with a practice cue for each resource
+- Treble-clef staff notation with key signatures, sharps, and ledger lines
 
 The starter app uses plain HTML, CSS, and JavaScript. Add or edit entries in the `resources` array in `app.js` to grow the library.

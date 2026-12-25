@@ -458,6 +458,57 @@ h2 {
   text-transform: uppercase;
 }
 
+.notation-card {
+  margin-bottom: 14px;
+  overflow: hidden;
+  border: 1px solid #ebe6ef;
+  border-radius: 10px;
+  background: #fffefd;
+}
+
+.staff-notation {
+  width: 100%;
+  height: 156px;
+  display: block;
+}
+
+.svg-staff line {
+  stroke: #aeb2ad;
+  stroke-width: 1;
+}
+
+.svg-clef {
+  fill: #59466f;
+  font-family: "Noto Music", "Noto Sans Symbols", "Segoe UI Symbol", serif;
+  font-size: 74px;
+}
+
+.svg-sharp {
+  fill: #59466f;
+  font-family: Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.svg-ledger {
+  stroke: #8f938b !important;
+  stroke-width: 1.1;
+}
+
+.svg-note ellipse {
+  fill: #654c81;
+}
+
+.svg-stem {
+  stroke: #654c81;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+.note-names-label {
+  margin-bottom: 8px;
+}
+
 .note-sequence {
   display: flex;
   flex-wrap: wrap;

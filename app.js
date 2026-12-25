@@ -71,6 +71,93 @@ const filterButtons = [...document.querySelectorAll(".filter-button")];
 let activeFilter = "all";
 let selectedId = "g-major-scale";
 
+function notePitchPosition(noteName) {
+  const match = noteName.match(/^([A-G])([#b]?)(\d)$/);
+  if (!match) return null;
+
+  const [, letter, , octave] = match;
+  const letterIndex = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 }[letter];
+  const diatonicIndex = (Number(octave) + 1) * 7 + letterIndex;
+  const e4Index = 5 * 7 + 2;
+
+  return { letter, accidental: match[2], y: 102 - (diatonicIndex - e4Index) * 6 };
+}
+
+function keySignature(key) {
+  if (key === "G major") return ["F#"];
+  if (key === "D major") return ["F#", "C#"];
+  if (key === "A major") return ["F#", "C#", "G#"];
+  return [];
+}
+
+function sharpPositions(key) {
+  const signaturePositions = {
+    "F#": 54,
+    "C#": 66,
+    "G#": 42,
+  };
+
+  return keySignature(key).map((sharp, index) => ({
+    symbol: sharp,
+    x: 82 + index * 11,
+    y: signaturePositions[sharp],
+  }));
+}
+
+function renderNotation(resource) {
+  const positions = resource.notes.map(notePitchPosition);
+  const count = positions.length;
+  const width = 460;
+  const firstX = count === 8 ? 118 : 140;
+  const spacing = count === 8 ? 42 : 64;
+  const staffLeft = 42;
+  const staffRight = 438;
+  const staffLines = [54, 66, 78, 90, 102];
+
+  const keyAccidentals = sharpPositions(resource.key)
+    .map(({ y, x }) => `<text class="svg-sharp" x="${x}" y="${y + 4}" aria-hidden="true">♯</text>`)
+    .join("");
+
+  const noteMarkup = positions
+    .map(({ y }, index) => {
+      const x = firstX + index * spacing;
+      const stemUp = y > 78;
+      const stemX = stemUp ? x + 7 : x - 7;
+      const stemEndY = stemUp ? y - 32 : y + 32;
+      const ledgerMarkup = [];
+      if (y > 102) {
+        for (let ledgerY = 114; ledgerY <= y + 1; ledgerY += 12) {
+          ledgerMarkup.push(`<line class="svg-ledger" x1="${x - 11}" x2="${x + 11}" y1="${ledgerY}" y2="${ledgerY}" />`);
+        }
+      }
+      if (y < 54) {
+        for (let ledgerY = 42; ledgerY >= y - 1; ledgerY -= 12) {
+          ledgerMarkup.push(`<line class="svg-ledger" x1="${x - 11}" x2="${x + 11}" y1="${ledgerY}" y2="${ledgerY}" />`);
+        }
+      }
+
+      return `
+        <g class="svg-note">
+          ${ledgerMarkup.join("")}
+          <ellipse cx="${x}" cy="${y}" rx="8" ry="5.5" transform="rotate(-18 ${x} ${y})" />
+          <line class="svg-stem" x1="${stemX}" y1="${y}" x2="${stemX}" y2="${stemEndY}" />
+        </g>
+      `;
+    })
+    .join("");
+
+  return `
+    <svg class="staff-notation" viewBox="0 0 ${width} 156" role="img" aria-label="${resource.name} in treble clef, ascending">
+      <g class="svg-staff">
+        ${staffLines.map((y) => `<line x1="${staffLeft}" x2="${staffRight}" y1="${y}" y2="${y}" />`).join("")}
+        <text class="svg-clef" x="49" y="101" aria-hidden="true">𝄞</text>
+        ${keyAccidentals}
+        ${noteMarkup}
+      </g>
+    </svg>
+  `;
+}
+
 function getVisibleResources() {
   const query = searchInput.value.trim().toLowerCase();
 
@@ -99,6 +186,10 @@ function renderDetail(resource) {
     <h3>${resource.name}</h3>
     <p class="detail-subtitle">${resource.key} <span aria-hidden="true">·</span> ${resource.range}</p>
     <p class="detail-section-label">Notes, ascending</p>
+    <div class="notation-card">
+      ${renderNotation(resource)}
+    </div>
+    <p class="detail-section-label note-names-label">Note names</p>
     <div class="note-sequence" aria-label="Notes ascending">
       ${resource.notes.map((note) => `<span class="note">${note}</span>`).join("")}
     </div>
