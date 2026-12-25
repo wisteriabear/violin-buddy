@@ -1,1 +1,15 @@
-# violin-buddy
+# Violin Buddy
+
+A calm, beginner-friendly library of violin scales and arpeggios. Browse by exercise type, search by key, and select a resource to see its ascending notes and a short practice cue.
+
+## Run it
+
+Open `index.html` in a browser. There is no build step or dependency installation.
+
+## Current library
+
+- One-octave G, D, and A major scales
+- One-octave G, D, and A major arpeggios
+- Beginner level, with a practice cue for each resource
+
+The starter app uses plain HTML, CSS, and JavaScript. Add or edit entries in the `resources` array in `app.js` to grow the library.

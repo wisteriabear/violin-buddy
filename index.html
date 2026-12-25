@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A calm, simple library of violin scales and arpeggios to guide your practice."
+    />
+    <title>Violin Buddy — Practice library</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Violin Buddy home">
+        <span class="brand-mark" aria-hidden="true">v</span>
+        <span>violin buddy</span>
+      </a>
+      <span class="topbar-note"><span class="status-dot"></span> Your practice corner</span>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div class="intro-copy">
+          <p class="eyebrow">A LITTLE PRACTICE, A LOT OF PROGRESS</p>
+          <h1 id="page-title">Find your next<br /><span>good note.</span></h1>
+          <p class="intro-text">
+            A growing collection of scales and arpeggios for your violin practice.
+            Pick one, take it slowly, and enjoy the sound.
+          </p>
+        </div>
+        <div class="intro-art" aria-hidden="true">
+          <div class="art-sun"></div>
+          <div class="art-lines"></div>
+          <span class="art-note">♪</span>
+          <span class="art-small-note">♫</span>
+        </div>
+      </section>
+
+      <section class="library" aria-labelledby="library-title">
+        <div class="library-heading">
+          <div>
+            <p class="eyebrow">THE LIBRARY</p>
+            <h2 id="library-title">Practice resources</h2>
+          </div>
+          <label class="search">
+            <span class="search-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Search resources</span>
+            <input id="search-input" type="search" placeholder="Search a key or exercise" />
+          </label>
+        </div>
+
+        <div class="library-layout">
+          <div class="resource-column">
+            <div class="filters" role="group" aria-label="Filter by exercise type">
+              <button class="filter-button is-active" type="button" data-filter="all" aria-pressed="true">All resources</button>
+              <button class="filter-button" type="button" data-filter="scale" aria-pressed="false">Scales</button>
+              <button class="filter-button" type="button" data-filter="arpeggio" aria-pressed="false">Arpeggios</button>
+              <span id="result-count" class="result-count" aria-live="polite"></span>
+            </div>
+            <div id="resource-list" class="resource-list"></div>
+            <p id="empty-state" class="empty-state" hidden>
+              No matches yet. Try another key or exercise name.
+            </p>
+          </div>
+          <aside id="resource-detail" class="detail-card" aria-live="polite" aria-label="Selected resource"></aside>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span class="footer-brand">violin buddy</span>
+      <span>Small steps make beautiful music.</span>
+    </footer>
+  </body>
+</html>
