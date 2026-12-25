@@ -382,6 +382,11 @@ h2 {
   color: #947342;
 }
 
+.resource-icon.left-hand {
+  background: #f1e9ed;
+  color: #87586e;
+}
+
 .shift-arrow {
   align-self: center;
   color: #85818a;

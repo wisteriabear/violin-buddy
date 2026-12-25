@@ -165,6 +165,34 @@ const resources = [
     detailNoteAriaLabel: "Scale pitches ascending",
     cue: "Play the scale with a dotted rhythm. It's an easy way to train bow control without awkward bowings.",
   },
+  {
+    id: "first-position-half-steps",
+    type: "left-hand",
+    name: "First-position half steps",
+    string: "D string",
+    key: "",
+    range: "First position",
+    level: "Beginner",
+    notes: ["Eb4", "E4", "F4", "F#4", "G4", "G#4", "A4"],
+    detailSequenceLabel: "Chromatic finger pattern",
+    detailNoteLabel: "Half-step sequence",
+    detailNoteAriaLabel: "Ascending half-step notes",
+    cue: "Stay in first position on the D string. Play E-flat, E, F, F-sharp, G, G-sharp, and A, moving up by one half step each time. Keep the hand frame relaxed and listen for each neighboring pitch.",
+  },
+  {
+    id: "d-string-finger-taps",
+    type: "left-hand",
+    name: "Finger taps while bowing",
+    string: "D string",
+    key: "",
+    range: "Fingers 1–4",
+    level: "Beginner",
+    notes: ["E4", "F#4", "G4", "A4", "A4", "G4", "F#4", "E4"],
+    detailSequenceLabel: "Finger pattern, up and back",
+    detailNoteLabel: "D-string notes",
+    detailNoteAriaLabel: "D-string finger tap notes",
+    cue: "Bow a steady D-string pattern as you drop and release fingers one through four in turn. Keep the bow moving through each tap; use light, springy fingers and a relaxed hand.",
+  },
 ];
 
 const resourceList = document.querySelector("#resource-list");
@@ -215,8 +243,8 @@ function renderNotation(resource) {
   const positionedGroups = noteGroups.map((group) => group.map(notePitchPosition));
   const count = positionedGroups.length;
   const width = 460;
-  const firstX = count === 8 ? resource.timeSignature ? 137 : 118 : 140;
-  const spacing = count === 8 ? resource.timeSignature ? 40 : 42 : 64;
+  const firstX = count >= 6 ? resource.timeSignature ? 137 : 118 : 140;
+  const spacing = count >= 6 ? (438 - firstX - 20) / (count - 1) : 64;
   const staffLeft = 42;
   const staffRight = 438;
   const staffLines = [54, 66, 78, 90, 102];
@@ -314,7 +342,7 @@ function renderDetail(resource) {
     return;
   }
 
-  const typeLabels = { scale: "Scale", arpeggio: "Arpeggio", shift: "Shifting", "double-stop": "Double stop", bowing: "Bowing" };
+  const typeLabels = { scale: "Scale", arpeggio: "Arpeggio", shift: "Shifting", "double-stop": "Double stop", bowing: "Bowing", "left-hand": "Left hand" };
   const typeLabel = typeLabels[resource.type];
   const subtitle = resource.subtitle || (resource.key
     ? `${resource.key} · ${resource.range}`
@@ -363,8 +391,8 @@ function renderResources() {
   resourceList.innerHTML = visibleResources
     .map((resource) => {
       const selected = resource.id === selectedId;
-      const symbols = { scale: "↗", arpeggio: "⌁", shift: "⇄", "double-stop": "♫", bowing: "↔" };
-      const typeLabels = { scale: "Scale", arpeggio: "Arpeggio", shift: "Shifting", "double-stop": "Double stop", bowing: "Bowing" };
+      const symbols = { scale: "↗", arpeggio: "⌁", shift: "⇄", "double-stop": "♫", bowing: "↔", "left-hand": "⌘" };
+      const typeLabels = { scale: "Scale", arpeggio: "Arpeggio", shift: "Shifting", "double-stop": "Double stop", bowing: "Bowing", "left-hand": "Left hand" };
       const symbol = symbols[resource.type];
       const typeLabel = typeLabels[resource.type];
 
@@ -375,7 +403,7 @@ function renderResources() {
           data-resource-id="${resource.id}"
           aria-pressed="${selected}"
         >
-          <span class="resource-icon${resource.type === "arpeggio" ? " arpeggio" : ""}${resource.type === "shift" ? " shift" : ""}${resource.type === "double-stop" ? " double-stop" : ""}${resource.type === "bowing" ? " bowing" : ""}" aria-hidden="true">${symbol}</span>
+          <span class="resource-icon${resource.type === "arpeggio" ? " arpeggio" : ""}${resource.type === "shift" ? " shift" : ""}${resource.type === "double-stop" ? " double-stop" : ""}${resource.type === "bowing" ? " bowing" : ""}${resource.type === "left-hand" ? " left-hand" : ""}" aria-hidden="true">${symbol}</span>
           <span class="resource-copy">
             <span class="resource-title">${resource.name}</span>
             <span class="resource-meta"><span>${typeLabel}</span><span aria-hidden="true">·</span><span>${resource.range}</span><span aria-hidden="true">·</span><span>${resource.level}</span></span>
