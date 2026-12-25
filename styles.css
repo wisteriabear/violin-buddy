@@ -530,6 +530,25 @@ h2 {
   margin-bottom: 8px;
 }
 
+.practice-rhythm {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f4eddf;
+  color: #71634d;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.practice-rhythm strong {
+  display: block;
+  margin-bottom: 2px;
+  color: #8d7041;
+  font-size: 9px;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+}
+
 .note-sequence {
   display: flex;
   flex-wrap: wrap;

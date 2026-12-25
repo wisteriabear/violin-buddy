@@ -131,7 +131,37 @@ const resources = [
     range: "Repeated pattern",
     level: "Beginner",
     notes: ["A4", "E5", "A4", "E5", "A4", "E5", "A4", "E5"],
+    detailSequenceLabel: "Crossing pattern, repeat",
+    detailNoteLabel: "Open-string notes",
+    detailNoteAriaLabel: "Open-string crossing pattern",
     cue: "Play a long series of fast open-string crossings, A-E-A-E, at a steady tempo. Suzuki taught this because it isolates the movement into its simplest form. Move between strings with small, economical circles of the bow arm and flexible fingers.",
+  },
+  {
+    id: "eight-notes-per-bow",
+    type: "bowing",
+    name: "Eight notes per bow",
+    key: "G major",
+    range: "1 octave · 8 notes per bow",
+    level: "Beginner",
+    notes: ["G3", "A3", "B3", "C4", "D4", "E4", "F#4", "G4"],
+    detailSequenceLabel: "Scale notes, ascending",
+    detailNoteLabel: "Notes in order",
+    detailNoteAriaLabel: "Scale notes ascending",
+    cue: "Play a scale with eight notes in one bow. Stop the bow after each note so you can see how much bow each note used. This builds bow distribution.",
+  },
+  {
+    id: "dotted-rhythm-g-major",
+    type: "bowing",
+    name: "Dotted-rhythm G major scale",
+    key: "G major",
+    range: "1 octave · dotted eighth–sixteenth",
+    level: "Beginner",
+    notes: ["G3", "A3", "B3", "C4", "D4", "E4", "F#4", "G4"],
+    rhythm: "Dotted eighth–sixteenth (long–short), repeated through the scale.",
+    detailSequenceLabel: "Scale pitches, ascending",
+    detailNoteLabel: "Notes in order",
+    detailNoteAriaLabel: "Scale pitches ascending",
+    cue: "Play the scale with a dotted rhythm. It's an easy way to train bow control without awkward bowings.",
   },
 ];
 
@@ -288,12 +318,13 @@ function renderDetail(resource) {
     </div>
     <h3>${resource.name}</h3>
     <p class="detail-subtitle">${subtitle}</p>
-    <p class="detail-section-label">${resource.type === "shift" ? "Notes, in order" : resource.type === "double-stop" ? "Notes played together" : resource.type === "bowing" ? "Crossing pattern, repeat" : "Notes, ascending"}</p>
+    <p class="detail-section-label">${resource.detailSequenceLabel || (resource.type === "shift" ? "Notes, in order" : resource.type === "double-stop" ? "Notes played together" : resource.type === "bowing" ? "Crossing pattern, repeat" : "Notes, ascending")}</p>
     <div class="notation-card">
       ${renderNotation(resource)}
     </div>
-    <p class="detail-section-label note-names-label">${resource.type === "shift" ? "Shift path" : resource.type === "double-stop" ? "Double-stop pairs" : resource.type === "bowing" ? "Open-string notes" : "Note names"}</p>
-    <div class="note-sequence" aria-label="${resource.type === "shift" ? "Position shift path" : resource.type === "double-stop" ? "Double-stop note pairs" : resource.type === "bowing" ? "Open-string crossing pattern" : "Notes ascending"}">
+    ${resource.rhythm ? `<p class="practice-rhythm"><strong>Rhythm</strong>${resource.rhythm}</p>` : ""}
+    <p class="detail-section-label note-names-label">${resource.detailNoteLabel || (resource.type === "shift" ? "Shift path" : resource.type === "double-stop" ? "Double-stop pairs" : "Note names")}</p>
+    <div class="note-sequence" aria-label="${resource.detailNoteAriaLabel || (resource.type === "shift" ? "Position shift path" : resource.type === "double-stop" ? "Double-stop note pairs" : "Notes ascending")}">
       ${resource.type === "shift"
         ? shiftPath.map((step, index) => `${index ? '<span class="shift-arrow" aria-hidden="true">→</span>' : ""}<span class="note">${step}</span>`).join("")
         : resource.type === "double-stop"

@@ -13,6 +13,7 @@ Open `index.html` in a browser. There is no build step or dependency installatio
 - Beginner first-to-third-position shifts on the G, D, and A strings
 - Beginner double stops: open-string fifths, open-string fourths, and thirds
 - Open A–E string crossings for bow-arm coordination
+- Eight-notes-per-bow and dotted-rhythm G major scale exercises
 - Beginner level, with a practice cue for each resource
 - Treble-clef staff notation with key signatures, sharps, and ledger lines
 
