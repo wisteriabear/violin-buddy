@@ -367,6 +367,17 @@ h2 {
   color: #ba7847;
 }
 
+.resource-icon.shift {
+  background: #e9f1ed;
+  color: #587d69;
+}
+
+.shift-arrow {
+  align-self: center;
+  color: #85818a;
+  font-size: 15px;
+}
+
 .resource-copy {
   min-width: 0;
   flex: 1;

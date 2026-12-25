@@ -59,6 +59,39 @@ const resources = [
     notes: ["A4", "C#5", "E5", "A5"],
     cue: "Let each note speak before moving on. Keep the hand soft as you reach the higher A, and listen for a balanced sound.",
   },
+  {
+    id: "a-string-first-third-shift",
+    type: "shift",
+    name: "A string: first to third position",
+    string: "A string",
+    key: "",
+    range: "1st to 3rd position",
+    level: "Beginner",
+    notes: ["B4", "D5", "D5", "B4"],
+    cue: "Play B with first finger in first position, then glide that same finger up to D in third position. Keep the thumb loose, pause on arrival, then shift back.",
+  },
+  {
+    id: "d-string-first-third-shift",
+    type: "shift",
+    name: "D string: first to third position",
+    string: "D string",
+    key: "",
+    range: "1st to 3rd position",
+    level: "Beginner",
+    notes: ["E4", "G4", "G4", "E4"],
+    cue: "Use first finger for both E in first position and G in third position. Let the finger slide lightly along the string, then check G against the open G string.",
+  },
+  {
+    id: "g-string-first-third-shift",
+    type: "shift",
+    name: "G string: first to third position",
+    string: "G string",
+    key: "",
+    range: "1st to 3rd position",
+    level: "Beginner",
+    notes: ["A3", "C4", "C4", "A3"],
+    cue: "Start with first finger on A, travel to C in third position, and return without squeezing. Keep the bow slow and even so you can hear the landing pitch.",
+  },
 ];
 
 const resourceList = document.querySelector("#resource-list");
@@ -147,7 +180,7 @@ function renderNotation(resource) {
     .join("");
 
   return `
-    <svg class="staff-notation" viewBox="0 0 ${width} 156" role="img" aria-label="${resource.name} in treble clef, ascending">
+    <svg class="staff-notation" viewBox="0 0 ${width} 156" role="img" aria-label="${resource.name} in treble clef">
       <g class="svg-staff">
         ${staffLines.map((y) => `<line x1="${staffLeft}" x2="${staffRight}" y1="${y}" y2="${y}" />`).join("")}
         <text class="svg-clef" x="49" y="101" aria-hidden="true">𝄞</text>
@@ -163,7 +196,7 @@ function getVisibleResources() {
 
   return resources.filter((resource) => {
     const matchesType = activeFilter === "all" || resource.type === activeFilter;
-    const matchesQuery = `${resource.name} ${resource.key} ${resource.type} ${resource.level}`
+    const matchesQuery = `${resource.name} ${resource.key} ${resource.range} ${resource.type} ${resource.level}`
       .toLowerCase()
       .includes(query);
 
@@ -177,21 +210,34 @@ function renderDetail(resource) {
     return;
   }
 
-  const typeLabel = resource.type === "scale" ? "Scale" : "Arpeggio";
+  const typeLabels = { scale: "Scale", arpeggio: "Arpeggio", shift: "Shifting" };
+  const typeLabel = typeLabels[resource.type];
+  const subtitle = resource.key
+    ? `${resource.key} · ${resource.range}`
+    : `${resource.string} · ${resource.range}`;
+  const shiftPath = resource.type === "shift"
+    ? [
+      `1st position: ${resource.notes[0]}`,
+      `3rd position: ${resource.notes[1]}`,
+      `Return: ${resource.notes[0]}`,
+    ]
+    : [];
   resourceDetail.innerHTML = `
     <div class="detail-topline">
       <span class="detail-type">${typeLabel}</span>
       <span class="detail-level">${resource.level}</span>
     </div>
     <h3>${resource.name}</h3>
-    <p class="detail-subtitle">${resource.key} <span aria-hidden="true">·</span> ${resource.range}</p>
-    <p class="detail-section-label">Notes, ascending</p>
+    <p class="detail-subtitle">${subtitle}</p>
+    <p class="detail-section-label">${resource.type === "shift" ? "Notes, in order" : "Notes, ascending"}</p>
     <div class="notation-card">
       ${renderNotation(resource)}
     </div>
-    <p class="detail-section-label note-names-label">Note names</p>
-    <div class="note-sequence" aria-label="Notes ascending">
-      ${resource.notes.map((note) => `<span class="note">${note}</span>`).join("")}
+    <p class="detail-section-label note-names-label">${resource.type === "shift" ? "Shift path" : "Note names"}</p>
+    <div class="note-sequence" aria-label="${resource.type === "shift" ? "Position shift path" : "Notes ascending"}">
+      ${resource.type === "shift"
+        ? shiftPath.map((step, index) => `${index ? '<span class="shift-arrow" aria-hidden="true">→</span>' : ""}<span class="note">${step}</span>`).join("")
+        : resource.notes.map((note) => `<span class="note">${note}</span>`).join("")}
     </div>
     <p class="practice-cue"><strong>A little practice tip</strong>${resource.cue}</p>
   `;
@@ -208,8 +254,10 @@ function renderResources() {
   resourceList.innerHTML = visibleResources
     .map((resource) => {
       const selected = resource.id === selectedId;
-      const symbol = resource.type === "scale" ? "↗" : "⌁";
-      const typeLabel = resource.type === "scale" ? "Scale" : "Arpeggio";
+      const symbols = { scale: "↗", arpeggio: "⌁", shift: "⇄" };
+      const typeLabels = { scale: "Scale", arpeggio: "Arpeggio", shift: "Shifting" };
+      const symbol = symbols[resource.type];
+      const typeLabel = typeLabels[resource.type];
 
       return `
         <button
@@ -218,7 +266,7 @@ function renderResources() {
           data-resource-id="${resource.id}"
           aria-pressed="${selected}"
         >
-          <span class="resource-icon${resource.type === "arpeggio" ? " arpeggio" : ""}" aria-hidden="true">${symbol}</span>
+          <span class="resource-icon${resource.type === "arpeggio" ? " arpeggio" : ""}${resource.type === "shift" ? " shift" : ""}" aria-hidden="true">${symbol}</span>
           <span class="resource-copy">
             <span class="resource-title">${resource.name}</span>
             <span class="resource-meta"><span>${typeLabel}</span><span aria-hidden="true">·</span><span>${resource.range}</span><span aria-hidden="true">·</span><span>${resource.level}</span></span>
