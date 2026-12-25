@@ -92,6 +92,36 @@ const resources = [
     notes: ["A3", "C4", "C4", "A3"],
     cue: "Start with first finger on A, travel to C in third position, and return without squeezing. Keep the bow slow and even so you can hear the landing pitch.",
   },
+  {
+    id: "open-string-fifths",
+    type: "double-stop",
+    name: "Open-string fifths",
+    key: "",
+    range: "Open strings",
+    level: "Beginner",
+    noteGroups: [["G3", "D4"], ["D4", "A4"], ["A4", "E5"], ["D4", "A4"], ["G3", "D4"]],
+    cue: "Play each pair together with a slow bow, keeping the bow in contact with both neighboring strings. Use a light touch and listen for the two notes to ring cleanly.",
+  },
+  {
+    id: "first-finger-fourths",
+    type: "double-stop",
+    name: "First-finger fourths",
+    key: "",
+    range: "First position",
+    level: "Beginner",
+    noteGroups: [["E4", "A4"], ["B4", "E5"], ["E4", "A4"]],
+    cue: "Play E on the D string with first finger alongside the open A, then B on the A string with first finger alongside the open E. Place the finger first, then draw the bow across both strings.",
+  },
+  {
+    id: "g-d-string-thirds",
+    type: "double-stop",
+    name: "G and D string thirds",
+    key: "",
+    range: "First position",
+    level: "Beginner",
+    noteGroups: [["G3", "B3"], ["A3", "C4"], ["B3", "D4"], ["A3", "C4"], ["G3", "B3"]],
+    cue: "Set both fingers before bowing. Keep the hand relaxed and adjust the finger spacing until each major or minor third sounds settled and in tune.",
+  },
 ];
 
 const resourceList = document.querySelector("#resource-list");
@@ -138,8 +168,9 @@ function sharpPositions(key) {
 }
 
 function renderNotation(resource) {
-  const positions = resource.notes.map(notePitchPosition);
-  const count = positions.length;
+  const noteGroups = resource.noteGroups || resource.notes.map((note) => [note]);
+  const positionedGroups = noteGroups.map((group) => group.map(notePitchPosition));
+  const count = positionedGroups.length;
   const width = 460;
   const firstX = count === 8 ? 118 : 140;
   const spacing = count === 8 ? 42 : 64;
@@ -151,29 +182,39 @@ function renderNotation(resource) {
     .map(({ y, x }) => `<text class="svg-sharp" x="${x}" y="${y + 4}" aria-hidden="true">♯</text>`)
     .join("");
 
-  const noteMarkup = positions
-    .map(({ y }, index) => {
+  const noteMarkup = positionedGroups
+    .map((group, index) => {
       const x = firstX + index * spacing;
-      const stemUp = y > 78;
+      const ys = group.map(({ y }) => y);
+      const topY = Math.min(...ys);
+      const bottomY = Math.max(...ys);
+      const stemUp = (topY + bottomY) / 2 > 78;
       const stemX = stemUp ? x + 7 : x - 7;
-      const stemEndY = stemUp ? y - 32 : y + 32;
-      const ledgerMarkup = [];
-      if (y > 102) {
-        for (let ledgerY = 114; ledgerY <= y + 1; ledgerY += 12) {
-          ledgerMarkup.push(`<line class="svg-ledger" x1="${x - 11}" x2="${x + 11}" y1="${ledgerY}" y2="${ledgerY}" />`);
+      const stemStartY = stemUp ? bottomY : topY;
+      const stemEndY = stemUp ? stemStartY - 32 : stemStartY + 32;
+      const ledgerMarkup = group.flatMap(({ y }) => {
+        const lines = [];
+        if (y > 102) {
+          for (let ledgerY = 114; ledgerY <= y + 1; ledgerY += 12) {
+            lines.push(`<line class="svg-ledger" x1="${x - 11}" x2="${x + 11}" y1="${ledgerY}" y2="${ledgerY}" />`);
+          }
         }
-      }
-      if (y < 54) {
-        for (let ledgerY = 42; ledgerY >= y - 1; ledgerY -= 12) {
-          ledgerMarkup.push(`<line class="svg-ledger" x1="${x - 11}" x2="${x + 11}" y1="${ledgerY}" y2="${ledgerY}" />`);
+        if (y < 54) {
+          for (let ledgerY = 42; ledgerY >= y - 1; ledgerY -= 12) {
+            lines.push(`<line class="svg-ledger" x1="${x - 11}" x2="${x + 11}" y1="${ledgerY}" y2="${ledgerY}" />`);
+          }
         }
-      }
+        return lines;
+      }).join("");
+      const noteheads = group
+        .map(({ y }) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="5.5" transform="rotate(-18 ${x} ${y})" />`)
+        .join("");
 
       return `
         <g class="svg-note">
-          ${ledgerMarkup.join("")}
-          <ellipse cx="${x}" cy="${y}" rx="8" ry="5.5" transform="rotate(-18 ${x} ${y})" />
-          <line class="svg-stem" x1="${stemX}" y1="${y}" x2="${stemX}" y2="${stemEndY}" />
+          ${ledgerMarkup}
+          ${noteheads}
+          <line class="svg-stem" x1="${stemX}" y1="${stemStartY}" x2="${stemX}" y2="${stemEndY}" />
         </g>
       `;
     })
@@ -196,7 +237,7 @@ function getVisibleResources() {
 
   return resources.filter((resource) => {
     const matchesType = activeFilter === "all" || resource.type === activeFilter;
-    const matchesQuery = `${resource.name} ${resource.key} ${resource.range} ${resource.type} ${resource.level}`
+    const matchesQuery = `${resource.name} ${resource.key} ${resource.range} ${resource.string || ""} ${resource.type} ${resource.level}`
       .toLowerCase()
       .includes(query);
 
@@ -210,11 +251,13 @@ function renderDetail(resource) {
     return;
   }
 
-  const typeLabels = { scale: "Scale", arpeggio: "Arpeggio", shift: "Shifting" };
+  const typeLabels = { scale: "Scale", arpeggio: "Arpeggio", shift: "Shifting", "double-stop": "Double stop" };
   const typeLabel = typeLabels[resource.type];
-  const subtitle = resource.key
+  const subtitle = resource.subtitle || (resource.key
     ? `${resource.key} · ${resource.range}`
-    : `${resource.string} · ${resource.range}`;
+    : resource.string
+      ? `${resource.string} · ${resource.range}`
+      : resource.range);
   const shiftPath = resource.type === "shift"
     ? [
       `1st position: ${resource.notes[0]}`,
@@ -229,14 +272,16 @@ function renderDetail(resource) {
     </div>
     <h3>${resource.name}</h3>
     <p class="detail-subtitle">${subtitle}</p>
-    <p class="detail-section-label">${resource.type === "shift" ? "Notes, in order" : "Notes, ascending"}</p>
+    <p class="detail-section-label">${resource.type === "shift" ? "Notes, in order" : resource.type === "double-stop" ? "Notes played together" : "Notes, ascending"}</p>
     <div class="notation-card">
       ${renderNotation(resource)}
     </div>
-    <p class="detail-section-label note-names-label">${resource.type === "shift" ? "Shift path" : "Note names"}</p>
-    <div class="note-sequence" aria-label="${resource.type === "shift" ? "Position shift path" : "Notes ascending"}">
+    <p class="detail-section-label note-names-label">${resource.type === "shift" ? "Shift path" : resource.type === "double-stop" ? "Double-stop pairs" : "Note names"}</p>
+    <div class="note-sequence" aria-label="${resource.type === "shift" ? "Position shift path" : resource.type === "double-stop" ? "Double-stop note pairs" : "Notes ascending"}">
       ${resource.type === "shift"
         ? shiftPath.map((step, index) => `${index ? '<span class="shift-arrow" aria-hidden="true">→</span>' : ""}<span class="note">${step}</span>`).join("")
+        : resource.type === "double-stop"
+          ? resource.noteGroups.map((pair) => `<span class="note">${pair.join(" + ")}</span>`).join("")
         : resource.notes.map((note) => `<span class="note">${note}</span>`).join("")}
     </div>
     <p class="practice-cue"><strong>A little practice tip</strong>${resource.cue}</p>
@@ -254,8 +299,8 @@ function renderResources() {
   resourceList.innerHTML = visibleResources
     .map((resource) => {
       const selected = resource.id === selectedId;
-      const symbols = { scale: "↗", arpeggio: "⌁", shift: "⇄" };
-      const typeLabels = { scale: "Scale", arpeggio: "Arpeggio", shift: "Shifting" };
+      const symbols = { scale: "↗", arpeggio: "⌁", shift: "⇄", "double-stop": "♫" };
+      const typeLabels = { scale: "Scale", arpeggio: "Arpeggio", shift: "Shifting", "double-stop": "Double stop" };
       const symbol = symbols[resource.type];
       const typeLabel = typeLabels[resource.type];
 
@@ -266,7 +311,7 @@ function renderResources() {
           data-resource-id="${resource.id}"
           aria-pressed="${selected}"
         >
-          <span class="resource-icon${resource.type === "arpeggio" ? " arpeggio" : ""}${resource.type === "shift" ? " shift" : ""}" aria-hidden="true">${symbol}</span>
+          <span class="resource-icon${resource.type === "arpeggio" ? " arpeggio" : ""}${resource.type === "shift" ? " shift" : ""}${resource.type === "double-stop" ? " double-stop" : ""}" aria-hidden="true">${symbol}</span>
           <span class="resource-copy">
             <span class="resource-title">${resource.name}</span>
             <span class="resource-meta"><span>${typeLabel}</span><span aria-hidden="true">·</span><span>${resource.range}</span><span aria-hidden="true">·</span><span>${resource.level}</span></span>

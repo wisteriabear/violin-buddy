@@ -372,6 +372,11 @@ h2 {
   color: #587d69;
 }
 
+.resource-icon.double-stop {
+  background: #e8f0f3;
+  color: #587989;
+}
+
 .shift-arrow {
   align-self: center;
   color: #85818a;
