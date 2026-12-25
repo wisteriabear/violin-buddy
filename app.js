@@ -158,6 +158,8 @@ const resources = [
     level: "Beginner",
     notes: ["G3", "A3", "B3", "C4", "D4", "E4", "F#4", "G4"],
     rhythm: "Dotted eighth–sixteenth (long–short), repeated through the scale.",
+    timeSignature: "4/4",
+    rhythmDurations: ["dotted-eighth", "sixteenth", "dotted-eighth", "sixteenth", "dotted-eighth", "sixteenth", "dotted-eighth", "sixteenth"],
     detailSequenceLabel: "Scale pitches, ascending",
     detailNoteLabel: "Notes in order",
     detailNoteAriaLabel: "Scale pitches ascending",
@@ -213,8 +215,8 @@ function renderNotation(resource) {
   const positionedGroups = noteGroups.map((group) => group.map(notePitchPosition));
   const count = positionedGroups.length;
   const width = 460;
-  const firstX = count === 8 ? 118 : 140;
-  const spacing = count === 8 ? 42 : 64;
+  const firstX = count === 8 ? resource.timeSignature ? 137 : 118 : 140;
+  const spacing = count === 8 ? resource.timeSignature ? 40 : 42 : 64;
   const staffLeft = 42;
   const staffRight = 438;
   const staffLines = [54, 66, 78, 90, 102];
@@ -229,10 +231,11 @@ function renderNotation(resource) {
       const ys = group.map(({ y }) => y);
       const topY = Math.min(...ys);
       const bottomY = Math.max(...ys);
-      const stemUp = (topY + bottomY) / 2 > 78;
+      const stemUp = (topY + bottomY) / 2 > 66;
       const stemX = stemUp ? x + 7 : x - 7;
       const stemStartY = stemUp ? bottomY : topY;
       const stemEndY = stemUp ? stemStartY - 32 : stemStartY + 32;
+      const duration = resource.rhythmDurations?.[index];
       const ledgerMarkup = group.flatMap(({ y }) => {
         const lines = [];
         if (y > 102) {
@@ -254,6 +257,16 @@ function renderNotation(resource) {
         .filter(({ letter, accidental }) => accidental && !keySignature(resource.key).includes(`${letter}${accidental}`))
         .map(({ accidental, y }) => `<text class="svg-sharp" x="${x - 16}" y="${y + 4}" aria-hidden="true">${accidental === "#" ? "♯" : "♭"}</text>`)
         .join("");
+      const flagCount = duration === "sixteenth" ? 2 : duration === "eighth" || duration === "dotted-eighth" ? 1 : 0;
+      const flags = Array.from({ length: flagCount }, (_, flagIndex) => {
+        const offset = flagIndex * (stemUp ? 9 : -9);
+        const direction = stemUp ? 1 : -1;
+        const startY = stemEndY + offset;
+        return `<path class="svg-flag" d="M ${stemX} ${startY} c 17 ${5 * direction} 15 ${15 * direction} 9 ${21 * direction}" />`;
+      }).join("");
+      const dot = duration === "dotted-eighth"
+        ? `<circle class="svg-dot" cx="${x + 13}" cy="${topY - 2}" r="2" />`
+        : "";
 
       return `
         <g class="svg-note">
@@ -261,6 +274,8 @@ function renderNotation(resource) {
           ${localAccidentals}
           ${noteheads}
           <line class="svg-stem" x1="${stemX}" y1="${stemStartY}" x2="${stemX}" y2="${stemEndY}" />
+          ${flags}
+          ${dot}
         </g>
       `;
     })
@@ -272,6 +287,8 @@ function renderNotation(resource) {
         ${staffLines.map((y) => `<line x1="${staffLeft}" x2="${staffRight}" y1="${y}" y2="${y}" />`).join("")}
         <text class="svg-clef" x="49" y="101" aria-hidden="true">𝄞</text>
         ${keyAccidentals}
+        ${resource.timeSignature ? `<text class="svg-time-signature" x="105" y="68">${resource.timeSignature[0]}</text><text class="svg-time-signature" x="105" y="86">${resource.timeSignature[2]}</text>` : ""}
+        ${resource.timeSignature ? `<line class="svg-barline" x1="434" x2="434" y1="54" y2="102" />` : ""}
         ${noteMarkup}
       </g>
     </svg>

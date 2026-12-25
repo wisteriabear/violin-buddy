@@ -511,6 +511,18 @@ h2 {
   font-weight: 700;
 }
 
+.svg-time-signature {
+  fill: #59466f;
+  font-family: Georgia, serif;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.svg-barline {
+  stroke: #8f938b !important;
+  stroke-width: 1.2 !important;
+}
+
 .svg-ledger {
   stroke: #8f938b !important;
   stroke-width: 1.1;
@@ -524,6 +536,17 @@ h2 {
   stroke: #654c81;
   stroke-width: 1.7;
   stroke-linecap: round;
+}
+
+.svg-flag {
+  fill: none;
+  stroke: #654c81;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+.svg-dot {
+  fill: #654c81;
 }
 
 .note-names-label {
