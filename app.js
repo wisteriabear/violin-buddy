@@ -193,6 +193,35 @@ const resources = [
     detailNoteAriaLabel: "D-string finger tap notes",
     cue: "Bow a steady D-string pattern as you drop and release fingers one through four in turn. Keep the bow moving through each tap; use light, springy fingers and a relaxed hand.",
   },
+  {
+    id: "vibrato-light-pressure",
+    type: "vibrato",
+    name: "Light-pressure tone drill",
+    string: "D string",
+    key: "",
+    range: "Third finger, first position",
+    level: "Beginner",
+    notes: ["G4"],
+    detailSequenceLabel: "Starting note",
+    detailNoteLabel: "D-string pitch",
+    detailNoteAriaLabel: "Starting pitch G4",
+    cue: "Play a steady G with your third finger on the D string. Slowly reduce finger pressure until the note almost buzzes, then press only slightly harder until the tone is clean again. This helps reduce tension.",
+  },
+  {
+    id: "vibrato-smooth-shift",
+    type: "vibrato",
+    name: "Smooth third-finger slide",
+    string: "D string",
+    key: "",
+    range: "Third finger",
+    level: "Beginner",
+    notes: ["G4"],
+    motion: "G4 → slide up the fingerboard several inches → return to G4",
+    detailSequenceLabel: "Starting note",
+    detailNoteLabel: "D-string pitch",
+    detailNoteAriaLabel: "Starting pitch G4",
+    cue: "Place your third finger on the D string and slowly slide it up the fingerboard several inches, then slide back. Keep the finger and thumb loose so the hand moves without sticking.",
+  },
 ];
 
 const resourceList = document.querySelector("#resource-list");
@@ -342,7 +371,7 @@ function renderDetail(resource) {
     return;
   }
 
-  const typeLabels = { scale: "Scale", arpeggio: "Arpeggio", shift: "Shifting", "double-stop": "Double stop", bowing: "Bowing", "left-hand": "Left hand" };
+  const typeLabels = { scale: "Scale", arpeggio: "Arpeggio", shift: "Shifting", "double-stop": "Double stop", bowing: "Bowing", "left-hand": "Left hand", vibrato: "Vibrato prep" };
   const typeLabel = typeLabels[resource.type];
   const subtitle = resource.subtitle || (resource.key
     ? `${resource.key} · ${resource.range}`
@@ -367,7 +396,7 @@ function renderDetail(resource) {
     <div class="notation-card">
       ${renderNotation(resource)}
     </div>
-    ${resource.rhythm ? `<p class="practice-rhythm"><strong>Rhythm</strong>${resource.rhythm}</p>` : ""}
+    ${resource.rhythm || resource.motion ? `<p class="practice-rhythm"><strong>${resource.motion ? "Movement" : "Rhythm"}</strong>${resource.motion || resource.rhythm}</p>` : ""}
     <p class="detail-section-label note-names-label">${resource.detailNoteLabel || (resource.type === "shift" ? "Shift path" : resource.type === "double-stop" ? "Double-stop pairs" : "Note names")}</p>
     <div class="note-sequence" aria-label="${resource.detailNoteAriaLabel || (resource.type === "shift" ? "Position shift path" : resource.type === "double-stop" ? "Double-stop note pairs" : "Notes ascending")}">
       ${resource.type === "shift"
@@ -391,8 +420,8 @@ function renderResources() {
   resourceList.innerHTML = visibleResources
     .map((resource) => {
       const selected = resource.id === selectedId;
-      const symbols = { scale: "↗", arpeggio: "⌁", shift: "⇄", "double-stop": "♫", bowing: "↔", "left-hand": "⌘" };
-      const typeLabels = { scale: "Scale", arpeggio: "Arpeggio", shift: "Shifting", "double-stop": "Double stop", bowing: "Bowing", "left-hand": "Left hand" };
+      const symbols = { scale: "↗", arpeggio: "⌁", shift: "⇄", "double-stop": "♫", bowing: "↔", "left-hand": "⌘", vibrato: "〰" };
+      const typeLabels = { scale: "Scale", arpeggio: "Arpeggio", shift: "Shifting", "double-stop": "Double stop", bowing: "Bowing", "left-hand": "Left hand", vibrato: "Vibrato prep" };
       const symbol = symbols[resource.type];
       const typeLabel = typeLabels[resource.type];
 
@@ -403,7 +432,7 @@ function renderResources() {
           data-resource-id="${resource.id}"
           aria-pressed="${selected}"
         >
-          <span class="resource-icon${resource.type === "arpeggio" ? " arpeggio" : ""}${resource.type === "shift" ? " shift" : ""}${resource.type === "double-stop" ? " double-stop" : ""}${resource.type === "bowing" ? " bowing" : ""}${resource.type === "left-hand" ? " left-hand" : ""}" aria-hidden="true">${symbol}</span>
+          <span class="resource-icon${resource.type === "arpeggio" ? " arpeggio" : ""}${resource.type === "shift" ? " shift" : ""}${resource.type === "double-stop" ? " double-stop" : ""}${resource.type === "bowing" ? " bowing" : ""}${resource.type === "left-hand" ? " left-hand" : ""}${resource.type === "vibrato" ? " vibrato" : ""}" aria-hidden="true">${symbol}</span>
           <span class="resource-copy">
             <span class="resource-title">${resource.name}</span>
             <span class="resource-meta"><span>${typeLabel}</span><span aria-hidden="true">·</span><span>${resource.range}</span><span aria-hidden="true">·</span><span>${resource.level}</span></span>

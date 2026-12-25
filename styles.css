@@ -387,6 +387,11 @@ h2 {
   color: #87586e;
 }
 
+.resource-icon.vibrato {
+  background: #e8edf5;
+  color: #5e6f91;
+}
+
 .shift-arrow {
   align-self: center;
   color: #85818a;
